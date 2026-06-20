@@ -30,5 +30,6 @@ jobs:
         script: |
           sudo docker stop aml-container || true
           sudo docker rm aml-container || true
-          sudo docker build -t aml-api-image .
+          sudo docker build --no-cache -t aml-api-image .
           sudo docker run -d -p 8000:8000 --name aml-container aml-api-image
+
