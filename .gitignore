@@ -1,5 +1,19 @@
+# Environments
 venv/
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database (Optional: ignore the actual db to save space, keep the folder)
+database/*.db
+!database/.gitkeep
+
+# OS files
+.DS_Storevenv/
 __pycache__/
 aml-key.pem
 *.csv
 train_model.py
+.env

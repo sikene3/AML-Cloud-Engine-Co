@@ -18,7 +18,7 @@ jobs:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
-        source: "api.py,Dockerfile,requirements.txt,aml_model.json"
+        source: "api.py,Dockerfile,requirements.txt,aml_model.json,docker-compose.yml"
         target: "~/"
 
     - name: Restart Docker Container on AWS
@@ -31,5 +31,5 @@ jobs:
           sudo docker stop $(sudo docker ps -a -q) || true
           sudo docker rm $(sudo docker ps -a -q) || true
           sudo docker build --no-cache -t aml-api-image .
-          sudo docker run -d -p 8000:8000 --name aml-container aml-api-image
+          sudo docker run -d -p 8000:8000 -e API_SECRET_KEY=${{ secrets.API_SECRET_KEY }} --name aml-container aml-api-image
 

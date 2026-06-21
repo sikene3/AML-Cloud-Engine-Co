@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException, Security
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from typing import Literal
 import pandas as pd
@@ -40,6 +41,30 @@ def get_db():
         db.close()
 
 
+API_KEY_NAME = "X-API-Key"
+API_SECRET_KEY = os.getenv("API_SECRET_KEY")
+
+api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=False)
+
+
+async def verify_api_key(api_key: str = Security(api_key_header)):
+    if not API_SECRET_KEY:
+        raise HTTPException(
+            status_code=500,
+            detail="API_SECRET_KEY environment variable is not configured on the server.",
+        )
+    if not api_key:
+        raise HTTPException(
+            status_code=401,
+            detail="Missing X-API-Key header. Include your API key in the request headers.",
+        )
+    if api_key != API_SECRET_KEY:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API key. The provided X-API-Key is not authorized.",
+        )
+
+
 class Transaction(BaseModel):
     step: int
     type: Literal['PAYMENT', 'TRANSFER', 'CASH_OUT', 'DEBIT', 'CASH_IN']
@@ -76,8 +101,13 @@ async def root():
     return {"status": "healthy", "model": "AML XGBoost Fraud Detector"}
 
 
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
+
+
 @app.post("/predict")
-async def predict(transaction: Transaction, db: Session = Depends(get_db)):
+async def predict(transaction: Transaction, db: Session = Depends(get_db), _: str = Depends(verify_api_key)):
     tx_dict = transaction.model_dump()
 
     tx_type = tx_dict.pop('type')
@@ -117,7 +147,7 @@ async def predict(transaction: Transaction, db: Session = Depends(get_db)):
 
 
 @app.get("/logs")
-async def get_logs(db: Session = Depends(get_db)):
+async def get_logs(db: Session = Depends(get_db), _: str = Depends(verify_api_key)):
     logs = (
         db.query(FraudLog)
         .order_by(FraudLog.timestamp.desc())
