@@ -35,7 +35,7 @@ jobs:
       cancel-in-progress: true
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Copy files to Server via SCP
       uses: appleboy/scp-action@v1
