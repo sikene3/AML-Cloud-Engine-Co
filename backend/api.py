@@ -5,12 +5,15 @@ from typing import Literal
 import pandas as pd
 from xgboost import XGBClassifier
 import os
+from pathlib import Path
 from datetime import datetime, timezone
 
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-DATABASE_URL = "sqlite:///transactions.db"
+DATABASE_PATH = Path(os.getenv("DATABASE_PATH", "database/transactions.db"))
+DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)

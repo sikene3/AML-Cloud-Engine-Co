@@ -565,8 +565,8 @@ python stress_test.py
 ### Step 1: Clone and Configure
 
 ```bash
-git clone <repository-url>
-cd aml_cloud_engine
+git clone https://github.com/sikene3/AML-Cloud-Engine-Co.git
+cd AML-Cloud-Engine-Co
 
 # Create your .env file with a strong secret key
 echo 'API_SECRET_KEY=your-strong-random-key-here' > .env

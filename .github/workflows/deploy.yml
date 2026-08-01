@@ -8,28 +8,32 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: aml-production
+      cancel-in-progress: true
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Copy files to Server via SCP
-      uses: appleboy/scp-action@master
+      uses: appleboy/scp-action@v1
       with:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
-        source: "api.py,Dockerfile,requirements.txt,aml_model.json,docker-compose.yml"
-        target: "~/"
+        source: "backend,frontend,docker-compose.yml"
+        target: "~/aml-cloud-engine"
 
-    - name: Restart Docker Container on AWS
-      uses: appleboy/ssh-action@master
+    - name: Restart Docker services on AWS
+      uses: appleboy/ssh-action@v1
+      env:
+        API_SECRET_KEY: ${{ secrets.API_SECRET_KEY }}
       with:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
+        envs: API_SECRET_KEY
         script: |
-          sudo docker stop $(sudo docker ps -a -q) || true
-          sudo docker rm $(sudo docker ps -a -q) || true
-          sudo docker build --no-cache -t aml-api-image .
-          sudo docker run -d -p 8000:8000 -e API_SECRET_KEY=${{ secrets.API_SECRET_KEY }} --name aml-container aml-api-image
+          cd ~/aml-cloud-engine
+          sudo --preserve-env=API_SECRET_KEY docker compose up -d --build --remove-orphans
 
