@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
 np.random.seed(42)
 
@@ -113,7 +114,7 @@ df = pd.DataFrame({
     "newbalanceDest": newbalanceDest,
 })
 
-output_path = "/home/sayed-mostafa/Desktop/aml_large_test_data.csv"
+output_path = Path(__file__).resolve().parent / "aml_large_test_data.csv"
 df.to_csv(output_path, index=False)
 
 print(f"Generated {N:,} rows ({n_suspicious} suspicious, {SUSPICIOUS_FRAC*100:.1f}%)")
