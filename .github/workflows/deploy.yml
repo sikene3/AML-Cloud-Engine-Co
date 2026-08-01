@@ -6,7 +6,29 @@ on:
       - main
 
 jobs:
+  deployment-readiness:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+    - name: Check deployment secrets
+      id: check
+      env:
+        HOST: ${{ secrets.HOST }}
+        USERNAME: ${{ secrets.USERNAME }}
+        SSH_KEY: ${{ secrets.SSH_KEY }}
+        API_SECRET_KEY: ${{ secrets.API_SECRET_KEY }}
+      run: |
+        if [[ -n "$HOST" && -n "$USERNAME" && -n "$SSH_KEY" && -n "$API_SECRET_KEY" ]]; then
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "configured=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::Deployment skipped because HOST, USERNAME, SSH_KEY, or API_SECRET_KEY is not configured."
+        fi
+
   deploy:
+    needs: deployment-readiness
+    if: needs.deployment-readiness.outputs.configured == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: aml-production
